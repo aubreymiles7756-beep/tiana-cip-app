@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiana Beauty Lounge — MMK VIP App</title>
+
+  <!-- PWA & Mobile Native App Meta Tags (iOS Safari + Android Chrome) -->
+  <meta name="theme-color" content="#2C1E22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tiana VIP" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Tiana Beauty Lounge MMK VIP Membership & Loyalty App" />
+
+  <!-- Web App Manifest & Icons -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans Myanmar, Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRCode.js for High-Contrast Scannable QR Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- HTML5-QRCode for Live Camera QR Scanning (with graceful fallback) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans Myanmar"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            tiana: {
+              cream: '#FAF7F5',
+              blush: '#F3E7E2',
+              rosegold: '#C88A7E',
+              rosegoldDark: '#A86B5F',
+              plum: '#2C1E22',
+              plumLight: '#432E34',
+              gold: '#D4AF37',
+              goldSoft: '#F6EBC6',
+              silver: '#64748B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      background-color: #FAF7F5;
+      color: #2C1E22;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-luxury {
+      font-family: 'Playfair Display', serif;
+    }
+    /* Luxury Membership Card Gradients */
+    .card-tier-VIP {
+      background: linear-gradient(135deg, #1E1316 0%, #3A2229 55%, #1A1013 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+    }
+    .card-tier-Gold {
+      background: linear-gradient(135deg, #7D5E16 0%, #C59B27 52%, #684C0E 100%);
+      border: 1.5px solid rgba(255, 245, 204, 0.75);
+    }
+    .card-tier-Silver {
+      background: linear-gradient(135deg, #475569 0%, #64748B 52%, #334155 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+    /* Safe area spacing for iOS Home Indicator */
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #FAF7F5; }
+    ::-webkit-scrollbar-thumb { background: #C88A7E; border-radius: 9999px; }
+    /* Print QR Card Only */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-vip-card, #printable-vip-card * { visibility: visible; }
+      #printable-vip-card {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 370px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-6 selection:bg-tiana-rosegold selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== TOP APP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-tiana-plum text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-tiana-gold/25 to-tiana-rosegold/25 border border-tiana-gold/50 flex items-center justify-center text-tiana-gold shrink-0 shadow-inner">
+          <i class="fa-solid fa-crown text-lg" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-luxury text-base sm:text-xl font-bold tracking-wide text-white truncate">Tiana Beauty Lounge</h1>
+          <div class="flex items-center gap-1.5 text-[10px] sm:text-xs text-tiana-blush/85">
+            <span id="network-status-dot" class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="network-status-text">MMK (Ks) VIP App • Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Quick Actions -->
+      <div class="flex items-center gap-2">
+        <!-- Install App Button -->
+        <button type="button" onclick="openModal('install-modal')"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-tiana-gold text-tiana-plum hover:bg-amber-300 text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0">
+          <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Install App</span>
+          <span class="sm:hidden">App ထည့်ရန်</span>
+        </button>
+
+        <!-- Active Staff & Role Switcher Pill -->
+        <button type="button" onclick="openModal('role-modal')" aria-label="Switch Staff or Role"
+          class="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 transition text-left">
+          <div id="header-staff-avatar" class="w-6 h-6 rounded-full bg-tiana-rosegold text-white flex items-center justify-center text-xs font-bold shrink-0">
+            T
+          </div>
+          <div class="leading-tight">
+            <div id="header-staff-name" class="text-[11px] font-semibold text-white max-w-[75px] sm:max-w-[110px] truncate">Daw Tiana</div>
+            <div id="header-role-tag" class="text-[9px] font-bold uppercase tracking-wider text-tiana-gold">OWNER / ADMIN</div>
+          </div>
+          <i class="fa-solid fa-chevron-down text-[9px] text-white/60" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop / Tablet Sub-Navigation -->
+    <nav class="hidden md:block bg-tiana-plumLight/60 border-t border-white/10" aria-label="Primary navigation">
+      <div class="max-w-7xl mx-auto px-6 flex items-center gap-2">
+        <button type="button" onclick="switchTab('customers')" id="desk-tab-customers"
+          class="desk-nav-btn py-2.5 px-4 text-xs font-bold text-tiana-gold border-b-2 border-tiana-gold flex items-center gap-2 transition">
+          <i class="fa-solid fa-users" aria-hidden="true"></i>
+          <span>Customers (အဖွဲ့ဝင်များ)</span>
+        </button>
+        <button type="button" onclick="switchTab('scan')" id="desk-tab-scan"
+          class="desk-nav-btn py-2.5 px-4 text-xs font-medium text-white/75 hover:text-white border-b-2 border-transparent flex items-center gap-2 transition">
+          <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+          <span>Scan QR / ရှာရန်</span>
+        </button>
+        <button type="button" onclick="switchTab('activity')" id="desk-tab-activity"
+          class="desk-nav-btn py-2.5 px-4 text-xs font-medium text-white/75 hover:text-white border-b-2 border-transparent flex items-center gap-2 transition">
+          <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+          <span>MMK & Points မှတ်တမ်း</span>
+        </button>
+        <button type="button" onclick="switchTab('staff')" id="desk-tab-staff"
+          class="desk-nav-btn py-2.5 px-4 text-xs font-medium text-white/75 hover:text-white border-b-2 border-transparent flex items-center gap-2 transition">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+          <span>Staff & Backup (သိမ်းဆည်းရန်)</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+    <!-- Install App Quick Banner (Dismissible) -->
+    <div id="pwa-install-banner" class="bg-gradient-to-r from-tiana-plum via-[#3E282E] to-tiana-plum text-white p-3.5 sm:p-4 rounded-2xl shadow-md border border-tiana-gold/30 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-tiana-gold/20 text-tiana-gold flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-download text-base" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white truncate">ဖုန်း Home Screen ပေါ်တွင် App အဖြစ် တိုက်ရိုက်ထည့်သုံးနိုင်ပါသည်</div>
+          <div class="text-[11px] text-tiana-blush/85 truncate">iPhone (Safari) & Android (Chrome) တွင် Offline ပါ အသုံးပြုနိုင်သည်</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openModal('install-modal')" class="px-3 py-1.5 rounded-xl bg-tiana-gold text-tiana-plum text-xs font-bold hover:bg-amber-300 transition">
+          ကြည့်မည်
+        </button>
+        <button type="button" onclick="dismissInstallBanner()" class="p-1.5 text-white/70 hover:text-white" aria-label="Hide install banner" title="Hide">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dashboard KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Summary metrics">
+      <div class="bg-white p-4 rounded-2xl border border-tiana-rosegold/20 shadow-sm">
+        <div class="flex items-center justify-between text-gray-600 text-xs">
+          <span>စုစုပေါင်း Members</span>
+          <span class="w-7 h-7 rounded-lg bg-tiana-blush text-tiana-plum flex items-center justify-center"><i class="fa-solid fa-users text-xs" aria-hidden="true"></i></span>
+        </div>
+        <div class="mt-1.5 text-2xl font-bold text-tiana-plum" id="kpi-members">0</div>
+        <div class="mt-0.5 text-[11px] text-gray-500" id="kpi-tiers">VIP: 0 • Gold: 0 • Silver: 0</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-tiana-rosegold/20 shadow-sm">
+        <div class="flex items-center justify-between text-gray-600 text-xs">
+          <span>စုစုပေါင်း ဝင်ငွေ (MMK)</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-coins text-xs" aria-hidden="true"></i></span>
+        </div>
+        <div class="mt-1.5 text-lg sm:text-2xl font-bold text-emerald-700 truncate" id="kpi-mmk">0 Ks</div>
+        <div class="mt-0.5 text-[11px] text-gray-500">Total Customer Spending</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-tiana-rosegold/20 shadow-sm">
+        <div class="flex items-center justify-between text-gray-600 text-xs">
+          <span>Points လက်ကျန်စုစုပေါင်း</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-star text-xs" aria-hidden="true"></i></span>
+        </div>
+        <div class="mt-1.5 text-2xl font-bold text-amber-600" id="kpi-points">0 pts</div>
+        <div class="mt-0.5 text-[11px] text-gray-500">Active Loyalty Balance</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-tiana-rosegold/20 shadow-sm">
+        <div class="flex items-center justify-between text-gray-600 text-xs">
+          <span>လက်ရှိ Role</span>
+          <span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-user-shield text-xs" aria-hidden="true"></i></span>
+        </div>
+        <div class="mt-1.5 text-lg sm:text-xl font-bold uppercase text-tiana-plum" id="kpi-role">ADMIN</div>
+        <div class="mt-0.5 text-[11px] text-gray-500 truncate" id="kpi-role-note">Tier & Staff စီမံခွင့်ရှိသည်</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: CUSTOMERS ==================== -->
+    <section id="view-customers" class="space-y-4">
+      <!-- Search, Tier Filters & Add Button -->
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-tiana-rosegold/20 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+          <!-- Search Bar -->
+          <div class="relative flex-1 max-w-md">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400">
+              <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+            </span>
+            <input type="text" id="search-input" oninput="renderCustomers()"
+              aria-label="Search customers by name, phone, or member ID"
+              placeholder="အမည်၊ 09-ဖုန်းနံပါတ် (သို့) Member ID ရှာရန်..."
+              class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-tiana-rosegold focus:ring-2 focus:ring-tiana-rosegold/20 outline-none text-sm" />
+          </div>
+
+          <!-- Tier Filter Buttons -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+            <button type="button" onclick="setTierFilter('ALL')" data-tier="ALL"
+              class="filter-pill px-3 py-2 rounded-xl text-xs font-bold bg-tiana-plum text-white transition shrink-0">
+              All
+            </button>
+            <button type="button" onclick="setTierFilter('VIP')" data-tier="VIP"
+              class="filter-pill px-3 py-2 rounded-xl text-xs font-semibold bg-tiana-cream text-gray-700 hover:bg-tiana-blush transition shrink-0">
+              👑 VIP
+            </button>
+            <button type="button" onclick="setTierFilter('Gold')" data-tier="Gold"
+              class="filter-pill px-3 py-2 rounded-xl text-xs font-semibold bg-tiana-cream text-gray-700 hover:bg-tiana-blush transition shrink-0">
+              ✨ Gold
+            </button>
+            <button type="button" onclick="setTierFilter('Silver')" data-tier="Silver"
+              class="filter-pill px-3 py-2 rounded-xl text-xs font-semibold bg-tiana-cream text-gray-700 hover:bg-tiana-blush transition shrink-0">
+              🥈 Silver
+            </button>
+          </div>
+        </div>
+
+        <!-- Add New Customer Button -->
+        <button type="button" onclick="openCustomerModal()"
+          class="px-4 py-2.5 rounded-xl bg-tiana-plum hover:bg-tiana-plumLight text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 shrink-0">
+          <i class="fa-solid fa-user-plus text-tiana-gold" aria-hidden="true"></i>
+          <span>Customer အသစ်ထည့်မည်</span>
+        </button>
+      </div>
+
+      <!-- Customers Cards Grid -->
+      <div id="customers-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QR SCAN & LOOKUP ==================== -->
+    <section id="view-scan" class="hidden space-y-4">
+      <div class="max-w-xl mx-auto bg-white p-5 sm:p-6 rounded-3xl border border-tiana-rosegold/20 shadow-sm space-y-5">
+        <div class="text-center">
+          <div class="w-12 h-12 rounded-2xl bg-tiana-blush text-tiana-plum flex items-center justify-center mx-auto mb-2">
+            <i class="fa-solid fa-qrcode text-xl" aria-hidden="true"></i>
+          </div>
+          <h2 class="text-lg font-bold text-tiana-plum">QR Card Scan & Member Lookup</h2>
+          <p class="text-xs text-gray-500 mt-1">Camera ဖြင့် QR Scan ဖတ်ပါ (သို့) Member ID / ဖုန်းနံပါတ် ရိုက်ထည့်ပါ</p>
+        </div>
+
+        <!-- Live Camera Scanner Box -->
+        <div class="space-y-3">
+          <div id="qr-reader-wrapper" class="hidden rounded-2xl overflow-hidden border-2 border-tiana-rosegold bg-black">
+            <div id="qr-reader" class="w-full"></div>
+          </div>
+
+          <div class="flex justify-center">
+            <button type="button" id="toggle-camera-btn" onclick="toggleCameraScanner()"
+              class="w-full py-3 px-4 rounded-xl bg-tiana-plum text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm hover:bg-tiana-plumLight transition">
+              <i class="fa-solid fa-camera text-tiana-gold" aria-hidden="true"></i>
+              <span>Camera ဖွင့်ပြီး QR Scan ဖတ်မည်</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="relative flex items-center">
+          <div class="flex-grow border-t border-gray-200"></div>
+          <span class="flex-shrink mx-3 text-[11px] text-gray-500 uppercase font-semibold">သို့မဟုတ် Manual ရှာရန်</span>
+          <div class="flex-grow border-t border-gray-200"></div>
+        </div>
+
+        <!-- Manual ID / Phone Input -->
+        <form onsubmit="handleManualScanLookup(event)" class="flex gap-2">
+          <input type="text" id="manual-scan-input" required
+            aria-label="Member ID or phone number"
+            placeholder="ဥပမာ - TBL-2026-8841 သို့ 09-795..."
+            class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-mono focus:border-tiana-rosegold outline-none" />
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-tiana-rosegold hover:bg-tiana-rosegoldDark text-white text-xs font-bold transition">
+            ရှာမည်
+          </button>
+        </form>
+
+        <!-- Quick Tap Sample IDs -->
+        <div>
+          <div class="text-[11px] font-semibold text-gray-500 mb-1.5">အမြန်စမ်းသပ်ရန် Member IDs:</div>
+          <div id="scan-quick-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Matched Customer Result Card -->
+        <div id="scan-matched-result" class="hidden p-4 rounded-2xl bg-tiana-cream border border-tiana-rosegold/40 space-y-3">
+          <!-- Populated on match -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MMK & POINTS ACTIVITY LOG ==================== -->
+    <section id="view-activity" class="hidden space-y-4">
+      <div class="bg-white p-4 sm:p-6 rounded-2xl border border-tiana-rosegold/20 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-tiana-plum">MMK Spending & Points မှတ်တမ်းချုပ်</h2>
+            <p class="text-xs text-gray-500">ငွေသုံးစွဲမှု (MMK) နှင့် Points အတိုး/အနုတ် Reason မှတ်တမ်းအားလုံး</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+              </span>
+              <input type="text" id="activity-search" oninput="renderActivityLog()"
+                aria-label="Filter activity log"
+                placeholder="Customer / Reason ရှာရန်..."
+                class="w-full sm:w-56 pl-8 pr-3 py-2 rounded-xl border border-gray-200 text-xs focus:border-tiana-rosegold outline-none" />
+            </div>
+            <select id="activity-filter" onchange="renderActivityLog()" aria-label="Filter activity type"
+              class="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 outline-none focus:border-tiana-rosegold">
+              <option value="ALL">မှတ်တမ်းအားလုံး (All)</option>
+              <option value="SPENDING">MMK Spending သီးသန့်</option>
+              <option value="POINTS_ADD">Points ထည့်ခြင်း (+)</option>
+              <option value="POINTS_DEDUCT">Points နုတ်ခြင်း (-)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-gray-200 text-[11px] uppercase tracking-wider text-gray-600 bg-tiana-cream">
+                <th class="py-3 px-3 rounded-tl-xl">အချိန်</th>
+                <th class="py-3 px-3">Customer</th>
+                <th class="py-3 px-3">အမျိုးအစား</th>
+                <th class="py-3 px-3">MMK ပမာဏ</th>
+                <th class="py-3 px-3">Points</th>
+                <th class="py-3 px-3">Reason (အကြောင်းအရင်း)</th>
+                <th class="py-3 px-3 rounded-tr-xl">Staff</th>
+              </tr>
+            </thead>
+            <tbody id="activity-table-body" class="divide-y divide-gray-100 text-xs sm:text-sm">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: STAFF & BACKUP ==================== -->
+    <section id="view-staff" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Staff Profiles & Role Management -->
+        <div class="bg-white p-5 rounded-2xl border border-tiana-rosegold/20 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-tiana-plum">Staff Profiles & Roles</h2>
+              <p class="text-xs text-gray-500">ဝန်ထမ်းစာရင်းနှင့် Role သတ်မှတ်ချက်များ</p>
+            </div>
+            <button type="button" onclick="openModal('role-modal')" class="text-xs font-bold text-tiana-rosegoldDark hover:underline">
+              Switch Role / PIN
+            </button>
+          </div>
+
+          <div id="staff-profiles-list" class="divide-y divide-gray-100">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Add New Staff (Admin Only) -->
+          <form onsubmit="handleAddStaff(event)" class="pt-3 border-t border-gray-100 space-y-3">
+            <div class="text-xs font-bold text-tiana-plum">ဝန်ထမ်းအသစ် ထည့်သွင်းရန် (Owner/Admin Only)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="new-staff-name" required placeholder="အမည် (ဥပမာ - Ma Su)"
+                aria-label="New staff name"
+                class="sm:col-span-2 px-3 py-2 rounded-xl border border-gray-200 text-xs focus:border-tiana-rosegold outline-none" />
+              <select id="new-staff-role" aria-label="New staff role"
+                class="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold focus:border-tiana-rosegold outline-none">
+                <option value="staff">Staff</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button type="submit" id="add-staff-btn"
+              class="w-full py-2.5 rounded-xl bg-tiana-plum hover:bg-tiana-plumLight text-white text-xs font-bold transition">
+              + Staff အသစ်ထည့်မည်
+            </button>
+          </form>
+        </div>
+
+        <!-- Backup, Restore & Data Reset -->
+        <div class="bg-white p-5 rounded-2xl border border-tiana-rosegold/20 shadow-sm space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-tiana-plum flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-down text-tiana-rosegold" aria-hidden="true"></i>
+                <span>Backup & Restore (ဒေတာ သိမ်းဆည်းရန်)</span>
+              </h2>
+              <p class="text-xs text-gray-500 mt-1">
+                Customer စာရင်းနှင့် MMK ငွေစာရင်းများ မပျောက်ပျက်စေရန် ဖုန်းထဲသို့ JSON ဖိုင်အဖြစ် အချိန်မရွေး Backup ထုတ်သိမ်းထားနိုင်ပါသည်။
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="exportBackupJson()"
+                class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-left transition">
+                <div class="text-xs font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-download text-emerald-700" aria-hidden="true"></i>
+                  <span>Export Backup (JSON)</span>
+                </div>
+                <p class="text-[11px] text-emerald-800/80 mt-1">ဒေတာအားလုံးကို ဖိုင်အဖြစ် သိမ်းမည်</p>
+              </button>
+
+              <label class="cursor-pointer p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-left transition block">
+                <div class="text-xs font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-upload text-amber-700" aria-hidden="true"></i>
+                  <span>Restore Backup (JSON)</span>
+                </div>
+                <p class="text-[11px] text-amber-800/80 mt-1">သိမ်းထားသော ဖိုင်ကို ပြန်သွင်းမည်</p>
+                <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Admin PIN Security Setting -->
+            <div class="p-3.5 rounded-2xl bg-tiana-cream border border-tiana-rosegold/20 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-tiana-plum">Owner/Admin PIN Lock</span>
+                <span class="text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-gray-200" id="current-pin-display">PIN: ••••</span>
+              </div>
+              <div id="admin-pin-edit-row" class="flex gap-2">
+                <input type="password" id="new-admin-pin" maxlength="6" placeholder="PIN အသစ် (4 လုံး)"
+                  aria-label="New Admin PIN"
+                  class="flex-1 px-3 py-1.5 rounded-xl border border-gray-200 text-xs bg-white outline-none" />
+                <button type="button" id="update-pin-btn" onclick="updateAdminPin()"
+                  class="px-3 py-1.5 rounded-xl bg-tiana-plum text-white text-xs font-semibold">
+                  PIN ပြောင်းမည်
+                </button>
+              </div>
+              <p id="admin-pin-locked-hint" class="hidden text-[11px] text-gray-500">Admin Role ဖြင့် ဝင်ရောက်မှသာ PIN ပြောင်းလဲနိုင်ပါသည်</p>
+            </div>
+          </div>
+
+          <!-- Clear Sample Data / Start Fresh -->
+          <div class="pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-gray-500">စမ်းသပ်ဒေတာများ ဖျက်ပြီး အသစ်စတင်ရန်:</span>
+            <button type="button" id="clear-data-btn" onclick="requestClearAllData()"
+              class="px-3 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">
+              Clear Sample Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-tiana-rosegold/20 shadow-[0_-4px_15px_rgba(0,0,0,0.05)] pb-safe" aria-label="Mobile navigation">
+    <div class="grid grid-cols-4 h-16">
+      <button type="button" onclick="switchTab('customers')" id="mob-tab-customers"
+        class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-tiana-plum font-bold">
+        <i class="fa-solid fa-users text-base" aria-hidden="true"></i>
+        <span class="text-[10px]">Customers</span>
+      </button>
+      <button type="button" onclick="switchTab('scan')" id="mob-tab-scan"
+        class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 font-medium">
+        <i class="fa-solid fa-qrcode text-base" aria-hidden="true"></i>
+        <span class="text-[10px]">Scan QR</span>
+      </button>
+      <button type="button" onclick="switchTab('activity')" id="mob-tab-activity"
+        class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 font-medium">
+        <i class="fa-solid fa-receipt text-base" aria-hidden="true"></i>
+        <span class="text-[10px]">Activity</span>
+      </button>
+      <button type="button" onclick="switchTab('staff')" id="mob-tab-staff"
+        class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 font-medium">
+        <i class="fa-solid fa-sliders text-base" aria-hidden="true"></i>
+        <span class="text-[10px]">Staff & Backup</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / EDIT CUSTOMER ==================== -->
+  <div id="customer-modal" data-modal-backdrop role="dialog" aria-modal="true" aria-labelledby="cust-modal-title"
+    class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-tiana-plum text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base" id="cust-modal-title">Customer အသစ်ထည့်မည်</h3>
+        <button type="button" onclick="closeModal('customer-modal')" aria-label="Close customer modal" class="text-white/75 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveCustomer(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="edit-cust-id" />
+        <div>
+          <label for="cust-name" class="block text-xs font-semibold text-gray-700 mb-1">အမည် (Customer Name) *</label>
+          <input type="text" id="cust-name" required placeholder="ဥပမာ - မသီရိ (Ma Thiri)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-tiana-rosegold outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cust-phone" class="block text-xs font-semibold text-gray-700 mb-1">ဖုန်းနံပါတ် *</label>
+            <input type="tel" id="cust-phone" required placeholder="09-79xxxxxxx"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-tiana-rosegold outline-none" />
+          </div>
+          <div>
+            <label for="cust-tier" class="block text-xs font-semibold text-gray-700 mb-1">
+              Tier <span id="cust-tier-lock-msg" class="text-[10px] text-amber-600 font-normal">(Admin Only)</span>
+            </label>
+            <select id="cust-tier"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold focus:border-tiana-rosegold outline-none disabled:bg-gray-100 disabled:text-gray-400">
+              <option value="Silver">🥈 Silver</option>
+              <option value="Gold">✨ Gold</option>
+              <option value="VIP">👑 VIP</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="cust-expiry" class="block text-xs font-semibold text-gray-700 mb-1">သက်တမ်းကုန်ဆုံးရက် (Expiry Date) *</label>
+          <input type="date" id="cust-expiry" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-tiana-rosegold outline-none" />
+        </div>
+
+        <div>
+          <label for="cust-notes" class="block text-xs font-semibold text-gray-700 mb-1">မှတ်ချက် (Notes / Skin & Service Preferences)</label>
+          <textarea id="cust-notes" rows="2" placeholder="ဥပမာ - Sensitive skin, Facial & Hair Spa ကြိုက်သည်..."
+            class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm focus:border-tiana-rosegold outline-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button type="button" id="delete-cust-btn" onclick="promptDeleteEditingCustomer()"
+            class="hidden px-3 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold">
+            <i class="fa-regular fa-trash-can mr-1" aria-hidden="true"></i>ဖျက်မည်
+          </button>
+          <div class="flex justify-end gap-2 ml-auto">
+            <button type="button" onclick="closeModal('customer-modal')"
+              class="px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">
+              မလုပ်တော့ပါ
+            </button>
+            <button type="submit"
+              class="px-5 py-2.5 rounded-xl bg-tiana-plum text-white text-xs font-bold shadow-md hover:bg-tiana-plumLight">
+              သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: DIGITAL QR VIP CARD ==================== -->
+  <div id="qr-card-modal" data-modal-backdrop role="dialog" aria-modal="true" aria-label="Digital VIP Membership Card"
+    class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-tiana-plum">Digital VIP Membership Card</span>
+        <button type="button" onclick="closeModal('qr-card-modal')" aria-label="Close QR card modal" class="text-gray-500 hover:text-gray-700">
+          <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="p-5 flex flex-col items-center">
+        <!-- Printable / Shareable Card -->
+        <div id="printable-vip-card" class="w-full rounded-2xl p-5 text-white shadow-xl relative overflow-hidden card-tier-VIP">
+          <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/5"></div>
+          <div class="absolute -left-10 -bottom-10 w-28 h-28 rounded-full bg-white/5"></div>
+
+          <div class="flex items-start justify-between relative z-10">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-white/75">Tiana Beauty Lounge</p>
+              <h4 id="card-tier-heading" class="font-luxury text-lg font-bold tracking-wide mt-0.5 text-tiana-gold">VIP MEMBER</h4>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/25">
+              <i class="fa-solid fa-crown text-tiana-gold" aria-hidden="true"></i>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center gap-4 relative z-10">
+            <div class="bg-white p-2 rounded-xl shadow-md shrink-0">
+              <div id="qr-code-target" class="w-24 h-24 flex items-center justify-center text-gray-800 text-[10px] text-center"></div>
+            </div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div id="card-member-name" class="text-base sm:text-lg font-bold truncate">Ma Thiri</div>
+              <div id="card-member-id" class="text-xs font-mono tracking-wider text-white/85">TBL-2026-8841</div>
+              <div class="pt-1 flex flex-wrap gap-1.5 text-[11px]">
+                <span id="card-member-points" class="px-2 py-0.5 rounded bg-white/15 font-bold">1,250 pts</span>
+                <span id="card-member-expiry" class="px-2 py-0.5 rounded bg-white/10">Exp: 2027-12-31</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-2.5 border-t border-white/15 flex items-center justify-between text-[10px] text-white/75 relative z-10">
+            <span>Currency: MMK (Ks)</span>
+            <span id="card-member-phone">09-795112233</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-gray-500 text-center mt-3">
+          Member ၏ ဖုန်းထဲသို့ Screenshot ရိုက်ပေးပို့နိုင်သလို ကောင်တာတွင် QR Scan ဖတ်၍ အသုံးပြုနိုင်ပါသည်။
+        </p>
+
+        <div class="mt-4 w-full grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="copyActiveCardId()"
+            class="py-2.5 px-3 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-bold text-gray-700 flex items-center justify-center gap-1.5">
+            <i class="fa-regular fa-copy" aria-hidden="true"></i>
+            <span>Copy ID</span>
+          </button>
+          <button type="button" onclick="window.print()"
+            class="py-2.5 px-3 rounded-xl bg-tiana-plum hover:bg-tiana-plumLight text-white text-xs font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-print text-tiana-gold" aria-hidden="true"></i>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: MMK SPENDING & POINTS ==================== -->
+  <div id="tx-modal" data-modal-backdrop role="dialog" aria-modal="true" aria-labelledby="tx-cust-name"
+    class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-tiana-plum text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base" id="tx-cust-name">Customer Name</h3>
+          <p class="text-[11px] text-tiana-blush" id="tx-cust-meta">ID • Balance</p>
+        </div>
+        <button type="button" onclick="closeModal('tx-modal')" aria-label="Close transaction modal" class="text-white/75 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 border-b border-gray-200 bg-tiana-cream">
+        <button type="button" onclick="setTxMode('SPENDING')" id="tx-tab-spending"
+          class="py-3 text-xs font-bold text-tiana-plum border-b-2 border-tiana-plum flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-coins text-emerald-600" aria-hidden="true"></i>
+          <span>MMK ငွေသုံးစွဲမှု</span>
+        </button>
+        <button type="button" onclick="setTxMode('POINTS')" id="tx-tab-points"
+          class="py-3 text-xs font-semibold text-gray-500 border-b-2 border-transparent flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i>
+          <span>Points ထည့် / နုတ်</span>
+        </button>
+      </div>
+
+      <form onsubmit="handleRecordTransaction(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="tx-cust-id" />
+        <input type="hidden" id="tx-mode-input" value="SPENDING" />
+
+        <!-- MMK Spending Section -->
+        <div id="tx-spending-box" class="space-y-3">
+          <div>
+            <label for="tx-mmk-amount" class="block text-xs font-semibold text-gray-700 mb-1">သုံးစွဲငွေ ပမာဏ (MMK / Ks) *</label>
+            <div class="relative">
+              <input type="number" id="tx-mmk-amount" min="100" step="100" placeholder="ဥပမာ - 85000"
+                class="w-full pl-4 pr-20 py-2.5 rounded-xl border border-gray-200 text-sm font-bold focus:border-tiana-rosegold outline-none" />
+              <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-gray-500">MMK (Ks)</span>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200/70 cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-gray-800">Auto-calculate Loyalty Points</div>
+              <div class="text-[11px] text-gray-600">1,000 Ks လျှင် 1 Point အလိုအလျောက် ပေါင်းထည့်မည်</div>
+            </div>
+            <input type="checkbox" id="tx-auto-pts" checked class="w-4 h-4 accent-tiana-plum rounded" />
+          </label>
+        </div>
+
+        <!-- Manual Points Add/Deduct Section -->
+        <div id="tx-points-box" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="pts-direction" value="ADD" checked class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-gray-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center text-xs font-bold text-emerald-700">
+                + Points ထည့်မည်
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="pts-direction" value="DEDUCT" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-gray-200 peer-checked:border-red-600 peer-checked:bg-red-50 text-center text-xs font-bold text-red-700">
+                - Points နုတ်မည်
+              </div>
+            </label>
+          </div>
+          <div>
+            <label for="tx-pts-amount" class="block text-xs font-semibold text-gray-700 mb-1">Points အရေအတွက် *</label>
+            <input type="number" id="tx-pts-amount" min="1" placeholder="ဥပမာ - 50"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold focus:border-tiana-rosegold outline-none" />
+          </div>
+        </div>
+
+        <!-- Required Reason -->
+        <div>
+          <label for="tx-reason" class="block text-xs font-semibold text-gray-700 mb-1">အကြောင်းအရင်း / ဝန်ဆောင်မှု (Reason) *</label>
+          <input type="text" id="tx-reason" required placeholder="ဥပမာ - Facial Treatment / Birthday Bonus / Redeem Hair Spa"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-tiana-rosegold outline-none" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('tx-modal')"
+            class="px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">
+            ပယ်ဖျက်မည်
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-tiana-plum text-white text-xs font-bold shadow-md hover:bg-tiana-plumLight">
+            မှတ်တမ်းတင်မည်
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: INSTALL APP GUIDE (iOS & ANDROID) ==================== -->
+  <div id="install-modal" data-modal-backdrop role="dialog" aria-modal="true" aria-label="Install app guide"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-tiana-plum text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+          <i class="fa-solid fa-mobile-screen-button text-tiana-gold" aria-hidden="true"></i>
+          <span>ဖုန်းထဲ App အဖြစ် ထည့်သွင်းနည်း</span>
+        </h3>
+        <button type="button" onclick="closeModal('install-modal')" aria-label="Close install guide" class="text-white/75 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs sm:text-sm max-h-[80vh] overflow-y-auto">
+        <!-- Native One-Click Install Button (Shows when browser supports beforeinstallprompt) -->
+        <div id="native-install-box" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
+          <p class="text-xs font-bold text-emerald-900">သင်၏ Browser မှ တိုက်ရိုက် Install လုပ်နိုင်ပါပြီ!</p>
+          <button type="button" onclick="triggerNativeInstall()"
+            class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm">
+            Install Tiana VIP App Now
+          </button>
+        </div>
+
+        <!-- iPhone / iPad Instructions -->
+        <div class="p-4 rounded-2xl bg-tiana-cream border border-tiana-rosegold/25 space-y-2">
+          <div class="font-bold text-tiana-plum flex items-center gap-2">
+            <i class="fa-brands fa-apple text-base" aria-hidden="true"></i>
+            <span>iPhone / iPad (Safari Browser)</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-gray-700">
+            <li>Safari browser ၏ အောက်ခြေရှိ <strong>Share icon</strong> <span class="inline-block px-1.5 py-0.5 bg-white rounded border text-[10px]"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></span> ကို နှိပ်ပါ။</li>
+            <li>အောက်သို့ ဆွဲချပြီး <strong>"Add to Home Screen"</strong> ကို ရွေးပါ။</li>
+            <li>ညာဘက်အပေါ်ထောင့်ရှိ <strong>"Add"</strong> ကို နှိပ်လိုက်ပါက ဖုန်း Home Screen ပေါ်တွင် App icon ရောက်ရှိပါမည်။</li>
+          </ol>
+        </div>
+
+        <!-- Android Instructions -->
+        <div class="p-4 rounded-2xl bg-tiana-cream border border-tiana-rosegold/25 space-y-2">
+          <div class="font-bold text-tiana-plum flex items-center gap-2">
+            <i class="fa-brands fa-android text-emerald-600 text-base" aria-hidden="true"></i>
+            <span>Android Phone (Chrome Browser)</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-gray-700">
+            <li>Chrome ၏ ညာဘက်အပေါ်ထောင့်ရှိ <strong>Menu (⋮)</strong> ကို နှိပ်ပါ။</li>
+            <li><strong>"Install app"</strong> သို့မဟုတ် <strong>"Add to Home screen"</strong> ကို နှိပ်ပါ။</li>
+            <li><strong>"Install"</strong> ကို အတည်ပြုပေးလိုက်ပါက Native App ကဲ့သို့ အသုံးပြုနိုင်ပါပြီ။</li>
+          </ol>
+        </div>
+
+        <button type="button" onclick="closeModal('install-modal')"
+          class="w-full py-2.5 rounded-xl bg-tiana-plum text-white text-xs font-bold">
+          နားလည်ပါပြီ (Close)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: STAFF & ROLE SWITCHER (WITH OPTIONAL PIN) ==================== -->
+  <div id="role-modal" data-modal-backdrop role="dialog" aria-modal="true" aria-label="Staff and Role Switcher"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-tiana-plum text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Staff & Role ပြောင်းလဲရန်</h3>
+        <button type="button" onclick="closeModal('role-modal')" aria-label="Close role switcher" class="text-white/75 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-gray-500">လက်ရှိ တာဝန်ကျ Staff ကို ရွေးချယ်ပါ (Admin အဖြစ် ဝင်ရန် Default PIN: <strong>1234</strong>):</p>
+
+        <div id="role-switcher-list" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div id="admin-pin-prompt" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+          <div class="text-xs font-bold text-amber-900">Owner/Admin PIN ရိုက်ထည့်ပါ:</div>
+          <input type="hidden" id="pending-admin-staff-id" />
+          <div class="flex gap-2">
+            <input type="password" id="verify-pin-input" maxlength="6" placeholder="1234"
+              aria-label="Enter Admin PIN"
+              class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-mono text-center tracking-widest outline-none" />
+            <button type="button" onclick="confirmAdminPinSwitch()"
+              class="px-4 py-2 rounded-xl bg-tiana-plum text-white text-xs font-bold">
+              အတည်ပြုမည်
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: CONFIRM CLEAR SAMPLE DATA ==================== -->
+  <div id="reset-confirm-modal" data-modal-backdrop role="dialog" aria-modal="true" aria-label="Confirm clear all data"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl p-6 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+        <i class="fa-solid fa-triangle-exclamation text-xl" aria-hidden="true"></i>
+      </div>
+      <h3 class="text-base font-bold text-gray-900">Sample Data များ အားလုံးဖျက်မည်လား?</h3>
+      <p class="text-xs text-gray-500">
+        စမ်းသပ်ထည့်သွင်းထားသော Customer များနှင့် မှတ်တမ်းအားလုံးကို ရှင်းလင်းပြီး သင်၏ဆိုင်အတွက် အသစ်စတင်ပါမည်။ (မဖျက်မီ Backup JSON အရင်သိမ်းနိုင်ပါသည်)
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('reset-confirm-modal')"
+          class="py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600">
+          မဖျက်တော့ပါ
+        </button>
+        <button type="button" onclick="clearAllDataStartFresh()"
+          class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+          အားလုံးဖျက်မည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: CONFIRM DELETE SINGLE CUSTOMER ==================== -->
+  <div id="delete-cust-confirm-modal" data-modal-backdrop role="dialog" aria-modal="true" aria-label="Confirm delete customer"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl p-6 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+        <i class="fa-regular fa-trash-can text-xl" aria-hidden="true"></i>
+      </div>
+      <h3 class="text-base font-bold text-gray-900">Customer ကို ဖျက်မည်လား?</h3>
+      <p class="text-xs text-gray-500">
+        <strong id="delete-cust-confirm-name" class="text-tiana-plum"></strong> ၏ Member profile ကို စာရင်းမှ ဖယ်ရှားပါမည်။
+      </p>
+      <input type="hidden" id="delete-cust-confirm-id" />
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('delete-cust-confirm-modal')"
+          class="py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600">
+          မဖျက်တော့ပါ
+        </button>
+        <button type="button" onclick="confirmDeleteCustomer()"
+          class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+          ဖျက်မည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

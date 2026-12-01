@@ -1,0 +1,19 @@
+{
+  "name": "Tiana Beauty Lounge — MMK VIP App",
+  "short_name": "Tiana VIP",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F5",
+  "theme_color": "#2C1E22",
+  "description": "MMK VIP Membership, Digital QR Card & Loyalty App for Tiana Beauty Lounge",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
